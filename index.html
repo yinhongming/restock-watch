@@ -296,6 +296,25 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     var u='https://corsproxy.io/?url='+encodeURIComponent(url);
     return fetchWithTimeout(u, 15000).then(function(r){ if(!r.ok) throw new Error('proxy '+r.status); return r.text(); });
   }
+  function fetchViaCodeTabs(url){
+    var u='https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url);
+    return fetchWithTimeout(u, 15000).then(function(r){ if(!r.ok) throw new Error('proxy '+r.status); return r.text(); });
+  }
+  function fetchStatusFeed(){
+    // same-origin status.json produced by the repo's scheduled checker; null when unavailable (e.g. local file)
+    return fetchWithTimeout('status.json?t='+Date.now(), 8000).then(function(r){
+      if(!r.ok) throw new Error('no feed');
+      return r.json();
+    }).catch(function(){ return null; });
+  }
+  function feedLookup(feed, t){
+    if(!feed || !feed.items) return null;
+    for(var i=0;i<feed.items.length;i++){
+      var it=feed.items[i];
+      if(it.url===t.url && (it.keyword||'')===(t.keyword||'')) return it;
+    }
+    return null;
+  }
   function fetchHtml(url){
     // returns {html, channel}
     return fetchHtmlDirect(url).then(function(html){
@@ -309,6 +328,11 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
         return fetchViaCorsProxy(url).then(function(html){
           if(!html || html.length<200) throw new Error('empty proxy2');
           return {html:html, channel:'备用通道（CorsProxy）'};
+        }).catch(function(){
+          return fetchViaCodeTabs(url).then(function(html){
+            if(!html || html.length<200) throw new Error('empty proxy3');
+            return {html:html, channel:'备用通道（CodeTabs）'};
+          });
         });
       });
     });
@@ -429,20 +453,27 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     }
     var now=new Date();
     var timeStr=fmtTime(now);
-    var jobs = targets.map(function(t){
-      return getHtml(t.url).then(function(res){
-        var parsed=parseTarget(t, res.html);
-        return {t:t, status:parsed.status, price:parsed.price||'', channel:res.channel, msg:parsed.msg||''};
-      }).catch(function(e){
-        return {t:t, status:'err', price:'', channel:'两条通道都失败', msg:'网络或商店拦截'};
+    var jobsPromise = fetchStatusFeed().then(function(feed){
+      return targets.map(function(t){
+        var hit = feedLookup(feed, t);
+        if(hit){
+          var fresh = feed.updated_at ? ('云端检查于 '+feed.updated_at) : '云端定时检查';
+          return Promise.resolve({t:t, status:hit.status, price:hit.price||'', channel:fresh, msg:hit.msg||''});
+        }
+        return getHtml(t.url).then(function(res){
+          var parsed=parseTarget(t, res.html);
+          return {t:t, status:parsed.status, price:parsed.price||'', channel:res.channel, msg:parsed.msg||''};
+        }).catch(function(e){
+          return {t:t, status:'err', price:'', channel:'通道都失败', msg:'网络或商店拦截'};
+        });
       });
     });
-    Promise.all(jobs).then(function(results){
+    jobsPromise.then(function(jobs){ return Promise.all(jobs); }).then(function(results){
       var hits=[];
       var anyChannel='';
       results.forEach(function(r){
         liveState[r.t.id]={status:r.status, price:r.price, time:timeStr, channel:r.channel, msg:r.msg};
-        if(r.channel && r.channel!=='两条通道都失败') anyChannel=r.channel;
+        if(r.channel && r.channel!=='通道都失败') anyChannel=r.channel;
         var prev=prevState[r.t.id];
         if(r.status==='in' && prev==='out'){ hits.push({name:r.t.name, price:r.price, url:r.t.url}); }
         // also treat first-time in after previously recorded out in earlier session: prevState persisted covers it.
@@ -450,7 +481,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
         if(r.status==='in'||r.status==='out'||r.status==='err') prevState[r.t.id]=r.status;
       });
       saveJSON(LS_STATE, prevState);
-      updateChannelUI(anyChannel || '两条通道都失败');
+      updateChannelUI(anyChannel || '通道都失败');
       elLastPill.textContent='上次检查：'+timeStr;
       checking=false;
       btnCheck.disabled=false;
