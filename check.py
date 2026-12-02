@@ -85,6 +85,13 @@ def main():
     now = datetime.now(timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
     with open("status.json", "w", encoding="utf-8") as f:
         json.dump({"updated_at": now, "items": items}, f, ensure_ascii=False, indent=1)
+    # purge jsDelivr cache so mainland-China readers get fresh status
+    try:
+        urllib.request.urlopen(
+            "https://purge.jsdelivr.net/gh/yinhongming/restock-watch@main/status.json", timeout=15
+        ).read()
+    except Exception:
+        pass
     print(now, [(i["name"], i["status"], i["price"]) for i in items])
 
 

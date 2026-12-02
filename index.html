@@ -301,11 +301,20 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     return fetchWithTimeout(u, 15000).then(function(r){ if(!r.ok) throw new Error('proxy '+r.status); return r.text(); });
   }
   function fetchStatusFeed(){
-    // same-origin status.json produced by the repo's scheduled checker; null when unavailable (e.g. local file)
-    return fetchWithTimeout('status.json?t='+Date.now(), 8000).then(function(r){
-      if(!r.ok) throw new Error('no feed');
-      return r.json();
-    }).catch(function(){ return null; });
+    // status.json produced by the repo's scheduled checker.
+    // Try jsDelivr first (reachable in mainland China, works from a local file too), then same-origin.
+    var urls = [
+      'https://cdn.jsdelivr.net/gh/yinhongming/restock-watch@main/status.json',
+      'status.json?t='+Date.now()
+    ];
+    function attempt(i){
+      if(i>=urls.length) return Promise.resolve(null);
+      return fetchWithTimeout(urls[i], 8000).then(function(r){
+        if(!r.ok) throw new Error('no feed');
+        return r.json();
+      }).catch(function(){ return attempt(i+1); });
+    }
+    return attempt(0);
   }
   function feedLookup(feed, t){
     if(!feed || !feed.items) return null;
