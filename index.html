@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#166534" />
 <link rel="icon" href="data:," />
-<title>补货盯梢 · 分享版</title>
+<title>补货君 · 想要的东西补货了，第一时间告诉你</title>
 <style>
 :root{
   --bg:#f4f6f3; --card:#ffffff; --card2:#eef2ec; --text:#1a231c; --muted:#5b6b5e; --line:#dde3da;
@@ -105,19 +105,19 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
 <body>
 <div class="wrap">
   <header>
-    <h1>补货盯梢</h1>
-    <p class="sub">打开就能用 · 不用装软件、不用懂代码<br>页面开着就会自动帮你看有没有补货</p>
+    <h1>补货君</h1>
+    <p class="sub">想要的东西补货了，第一时间告诉你<br>补货、降价、开售都能盯 · 打开就能用，不用装软件</p>
   </header>
 
   <div id="topAlert" class="top-alert" role="alert">
-    <strong>🎉 有补货了！</strong>
+    <strong>🎉 有新动静了！</strong>
     <p id="topAlertText"></p>
     <button id="topAlertBtn">知道了，去看看</button>
   </div>
 
   <div id="notifBar" class="notice-bar" style="display:none">
-    <p><strong>想第一时间收到提醒？</strong><br>点下面按钮允许通知，补货时手机会弹消息 + 响一声。页面关掉后通知也会停，所以建议让这个页面一直开着。</p>
-    <button class="btn btn-secondary" id="notifBtn" style="width:100%">开启补货通知</button>
+    <p><strong>想第一时间收到提醒？</strong><br>点下面按钮允许通知，有补货/降价/开售时手机会弹消息 + 响一声。页面关掉后通知也会停，所以建议让这个页面一直开着。</p>
+    <button class="btn btn-secondary" id="notifBtn" style="width:100%">开启提醒通知</button>
     <p id="notifState" style="margin-top:8px;font-size:13px;color:var(--muted)"></p>
   </div>
 
@@ -126,7 +126,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     <span class="pill" id="lastPill">上次检查：—</span>
   </div>
 
-  <button class="btn btn-big" id="checkNowBtn">🔍 立即检查有没有货</button>
+  <button class="btn btn-big" id="checkNowBtn">🔍 立即检查</button>
 
   <div class="interval-box">
     <label>多久自动检查一次？</label>
@@ -142,33 +142,52 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
 
   <div class="hint-warn">⚠️ <strong>重要：</strong>这个页面<strong>关掉就停查了</strong>。想一直盯着，就让这个页面开着别关，可以切到后台挂着。用手机的话，建议「添加到主屏幕」，点开就像 App 一样方便。</div>
 
-  <h2 class="section-title">正在盯的商品 <span id="targetCount"></span></h2>
+  <h2 class="section-title">我的关注 <span id="targetCount"></span></h2>
   <div id="targetList"></div>
 
-  <div class="customs">
-    <h3>🛃 买烟草先看这里（海关提醒）</h3>
-    <ul>
+  <h2 class="section-title" id="exampleTitle">示例关注 <span>演示用的，不需要可以删掉</span></h2>
+  <div id="exampleList"></div>
+
+  <details class="customs" id="customsBox" style="display:none">
+    <summary style="font-weight:800;font-size:16px;cursor:pointer">🛃 海淘烟草海关提醒（点开看）</summary>
+    <ul style="margin-top:8px">
       <li><strong>单个包裹限值 2000 元</strong>，超了容易被退运或补税</li>
       <li><strong>行邮税 50%</strong>（烟草税率很高，别按普通商品算）</li>
       <li><strong>稳妥线：货值 ≤ 1500 元，且烟丝 ≤ 500 克</strong>，别贪多</li>
       <li>页面显示「有货」不等于一定能拍下，下单前点「去商品页」再确认一次按钮能不能点、价格对不对</li>
     </ul>
-  </div>
+  </details>
 
-  <h2 class="section-title">补货记录 <span>缺货变有货时记在这里</span></h2>
+  <h2 class="section-title">提醒记录 <span>补货 / 降价 / 开售时记在这里</span></h2>
   <div id="recordList"></div>
   <button class="btn btn-secondary btn-small" id="clearRecordsBtn" style="margin-top:6px">清除记录</button>
 
-  <h2 class="section-title">添加要盯的商品</h2>
+  <h2 class="section-title">添加关注</h2>
   <form class="add" id="addForm">
+    <label>想盯什么？</label>
+    <div class="interval-row" id="typeRow">
+      <button type="button" data-type="restock" class="active">补货提醒</button>
+      <button type="button" data-type="price">降价提醒</button>
+      <button type="button" data-type="keyword">开售/关键词</button>
+    </div>
+    <div class="help" id="typeHelp">商品现在缺货，补货了就提醒你。</div>
     <label for="fName">商品名称（自己能认出来就行）</label>
-    <input id="fName" placeholder="例如：千寻 · 蓝霍本" required autocomplete="off" />
+    <input id="fName" placeholder="例如：某款球鞋 42 码" required autocomplete="off" />
     <label for="fUrl">商品页链接（粘贴过来）</label>
     <input id="fUrl" placeholder="https://……" inputmode="url" required autocomplete="off" />
-    <div class="help">把商店里那个商品页面的网址复制粘贴到这里。</div>
+    <div class="help">把商店里那个商品页面的网址复制粘贴到这里。独立站、海淘店支持较好；淘宝/京东等大平台页面可能读不到，会显示检查失败。</div>
     <label for="fKeyword">商品关键词（列表页才需要填）</label>
-    <input id="fKeyword" placeholder="例如：蓝霍本（单个商品页可留空）" autocomplete="off" />
+    <input id="fKeyword" placeholder="例如：商品名里的关键词（单个商品页可留空）" autocomplete="off" />
     <div class="help">如果链接打开是一个商品列表，就填列表里那款的名字；如果打开就是单个商品，留空即可，页面会自动判断。</div>
+    <div id="priceFields" style="display:none">
+      <label for="fThreshold">降到多少钱提醒？（可留空）</label>
+      <input id="fThreshold" placeholder="例如：500（留空则只要比上次便宜就提醒）" inputmode="decimal" autocomplete="off" />
+    </div>
+    <div id="keywordFields" style="display:none">
+      <label for="fWatch">等页面出现哪个词？</label>
+      <input id="fWatch" placeholder="例如：预售 / 开售 / 现货" autocomplete="off" />
+      <div class="help">页面上出现这个词时提醒你，适合等开售、等预售开启。</div>
+    </div>
     <button type="submit">＋ 添加并开始盯着</button>
     <p id="addMsg" style="font-size:14px;margin:10px 0 0"></p>
   </form>
@@ -177,14 +196,15 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
   <div class="howto">
     <h3>📱 添加到主屏幕（像 App 一样）</h3>
     <p style="margin:0">• <strong>iPhone：</strong>用 Safari 打开 → 点底部分享按钮 → 选「添加到主屏幕」<br>• <strong>安卓：</strong>用 Chrome 打开 → 点右上角菜单 ⋮ → 选「添加到主屏幕」<br>以后点桌面图标就能直接打开，不用再找链接。</p>
-    <h3 style="margin-top:14px">🔔 怎么样才不会错过补货？</h3>
-    <p style="margin:0">1. 点上面的「开启补货通知」允许通知<br>2. 让这个页面一直开着（别划掉）<br>3. 补货时会有横幅 + 通知 + 声音，三重提醒</p>
+    <h3 style="margin-top:14px">🔔 怎么样才不会错过？</h3>
+    <p style="margin:0">1. 点上面的「开启提醒通知」允许通知<br>2. 让这个页面一直开着（别划掉）<br>3. 有动静时会有横幅 + 通知 + 声音，三重提醒</p>
   </div>
 
   <footer>
-    免费小工具 · 只读取公开商品页面，不登录、不下单、不收集个人信息<br>
-    检查结果来自网页标记，可能和实际库存有出入，下单前请以商品页为准<br>
-    通道说明：优先直连商店，拦住了自动走备用通道，卡片上会写清楚走的哪条
+    补货君 · 免费小工具<br>
+    只读公开页面，不登录、不下单、不收集个人信息；页面信息仅供参考<br>
+    检查结果来自网页标记，可能和实际库存/价格有出入，下单前请以商品页为准<br>
+    通道说明：云端定时检查优先，读不到时自动走备用通道，卡片上会写清楚走的哪条
   </footer>
 </div>
 
@@ -196,11 +216,14 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
   var LS_STATE='buhuo-share-state-v1';
 
   var DEFAULT_TARGETS=[
-    {id:'qx-blue', name:'千寻 · 蓝霍本', store:'日本千寻', url:'https://www.ribenqianxun.com/categories/c-mujgldjz', keyword:'蓝霍本', mode:'card'},
-    {id:'qx-yellow', name:'千寻 · 黄霍本', store:'日本千寻', url:'https://www.ribenqianxun.com/categories/c-mujgldjz', keyword:'黄霍本', mode:'card'},
-    {id:'yz-blue', name:'银座 · 蓝霍本 Original 25g', store:'银座', url:'https://www.yinzuoshop.com/product/old-holborn-original-25g%e8%a3%85/', keyword:'', mode:'schema'},
-    {id:'yz-yellow', name:'银座 · 黄霍本 Yellow 25g', store:'银座', url:'https://www.yinzuoshop.com/product/old-holborn-yellow-25g%e8%a3%85/', keyword:'', mode:'schema'}
+    {id:'qx-blue', name:'千寻 · 蓝霍本', store:'日本千寻', url:'https://www.ribenqianxun.com/categories/c-mujgldjz', keyword:'蓝霍本', mode:'card', type:'restock', example:true, category:'tobacco'},
+    {id:'qx-yellow', name:'千寻 · 黄霍本', store:'日本千寻', url:'https://www.ribenqianxun.com/categories/c-mujgldjz', keyword:'黄霍本', mode:'card', type:'restock', example:true, category:'tobacco'},
+    {id:'yz-blue', name:'银座 · 蓝霍本 Original 25g', store:'银座', url:'https://www.yinzuoshop.com/product/old-holborn-original-25g%e8%a3%85/', keyword:'', mode:'schema', type:'restock', example:true, category:'tobacco'},
+    {id:'yz-yellow', name:'银座 · 黄霍本 Yellow 25g', store:'银座', url:'https://www.yinzuoshop.com/product/old-holborn-yellow-25g%e8%a3%85/', keyword:'', mode:'schema', type:'restock', example:true, category:'tobacco'}
   ];
+  var TYPE_LABEL={restock:'补货提醒', price:'降价提醒', keyword:'开售/关键词'};
+  function typeOf(t){ return (t && t.type) || 'restock'; }
+  function isTobacco(t){ return t && (t.category==='tobacco' || /霍本|烟丝|烟草|Holborn/i.test((t.name||'')+' '+(t.keyword||''))); }
 
   function loadJSON(key, fallback){
     try{ var v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; }
@@ -209,10 +232,17 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
 
   var targets = loadJSON(LS_TARGETS, null);
   if(!Array.isArray(targets) || targets.length===0){ targets = DEFAULT_TARGETS.slice(); saveJSON(LS_TARGETS, targets); }
+  // migrate older saved targets: fill type/example/category defaults
+  targets.forEach(function(t){
+    if(!t.type) t.type='restock';
+    var d = DEFAULT_TARGETS.filter(function(x){return x.id===t.id;})[0];
+    if(d){ if(t.example===undefined) t.example=true; if(!t.category) t.category=d.category; }
+  });
   var intervalMin = parseInt(loadJSON(LS_INTERVAL, 15),10) || 15;
   if([5,10,15,30,60].indexOf(intervalMin)<0) intervalMin=15;
   var records = loadJSON(LS_RECORDS, []);
-  var prevState = loadJSON(LS_STATE, {}); // id -> 'in'|'out'|'err'
+  var prevState = loadJSON(LS_STATE, {}); // id -> last status string
+  var prevPrice = loadJSON('buhuo-share-prevprice-v1', {}); // id -> last price number (price watches)
   var liveState = {}; // id -> {status, price, time, channel, msg}
   var nextCheckAt = null;
   var timerId = null;
@@ -235,30 +265,38 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     try{ var h=new URL(t.url).hostname; if(h.indexOf('ribenqianxun')>-1) return '日本千寻'; if(h.indexOf('yinzuo')>-1) return '银座'; return h; }catch(e){ return '自定义'; }
   }
 
-  function renderTargets(){
-    elCount.textContent = '共 '+targets.length+' 个';
-    if(targets.length===0){
-      elList.innerHTML='<div class="records-empty">还没有要盯的商品，在下面添加一个吧</div>';
-      return;
-    }
-    elList.innerHTML = targets.map(function(t){
-      var s = liveState[t.id];
-      var badge, priceHtml, timeHtml, chanHtml='';
-      if(!s){ badge='<span class="badge checking">等待检查…</span>'; priceHtml='<span style="color:var(--muted)">—</span>'; timeHtml='还没查过'; }
-      else if(s.status==='checking'){ badge='<span class="badge checking">检查中…</span>'; priceHtml='<span style="color:var(--muted)">—</span>'; timeHtml='正在看…'; }
-      else if(s.status==='in'){ badge='<span class="badge in">● 有货</span>'; priceHtml='<span class="price">'+esc(s.price||'价格点链接看')+'</span>'; timeHtml=esc(s.time||''); }
-      else if(s.status==='out'){ badge='<span class="badge out">○ 缺货</span>'; priceHtml='<span style="color:var(--muted)">'+esc(s.price||'—')+'</span>'; timeHtml=esc(s.time||''); }
-      else { badge='<span class="badge err">⚠ 检查失败</span>'; priceHtml='<span style="color:var(--muted)">—</span>'; timeHtml=esc(s.time||''); }
-      if(s && s.channel) chanHtml='<div class="channel">本次走：'+esc(s.channel)+(s.msg?' · '+esc(s.msg):'')+'</div>';
-      return '<article class="card">'
-        +'<div class="card-head"><div><div class="card-name">'+esc(t.name)+'</div><div class="card-store">'+esc(storeOf(t))+(t.mode==='schema'?' · 单品页':(t.keyword?' · 关键词「'+esc(t.keyword)+'」':''))+'</div></div>'+badge+'</div>'
-        +'<div class="meta"><span>价格：'+priceHtml+'</span><span>最近检查：<strong>'+timeHtml+'</strong></span></div>'
-        + chanHtml
-        +'<div class="card-actions"><a class="btn btn-go" href="'+esc(t.url)+'" target="_blank" rel="noopener">去商品页看看 →</a>'
-        +'<button class="btn-del" data-del="'+esc(t.id)+'">删除</button></div>'
-        +'</article>';
-    }).join('');
-    var dels = elList.querySelectorAll('[data-del]');
+  function badgeFor(t, s){
+    if(!s) return '<span class="badge checking">等待检查…</span>';
+    if(s.status==='checking') return '<span class="badge checking">检查中…</span>';
+    if(s.status==='err') return '<span class="badge err">⚠ 检查失败</span>';
+    var ty=typeOf(t);
+    if(ty==='price') return s.status==='hit' ? '<span class="badge in">● 已降价</span>' : '<span class="badge out">○ 盯价中</span>';
+    if(ty==='keyword') return s.status==='found' ? '<span class="badge in">● 已出现</span>' : '<span class="badge out">○ 等待出现</span>';
+    return s.status==='in' ? '<span class="badge in">● 有货</span>' : '<span class="badge out">○ 缺货</span>';
+  }
+  function cardHtml(t){
+    var s = liveState[t.id];
+    var badge=badgeFor(t,s), priceHtml, timeHtml, chanHtml='';
+    var good = s && (s.status==='in'||s.status==='hit'||s.status==='found');
+    if(!s){ priceHtml='<span style="color:var(--muted)">—</span>'; timeHtml='还没查过'; }
+    else if(s.status==='checking'){ priceHtml='<span style="color:var(--muted)">—</span>'; timeHtml='正在看…'; }
+    else if(good){ priceHtml='<span class="price">'+esc(s.price||'价格点链接看')+'</span>'; timeHtml=esc(s.time||''); }
+    else { priceHtml='<span style="color:var(--muted)">'+esc(s.price||'—')+'</span>'; timeHtml=esc(s.time||''); }
+    if(s && s.channel) chanHtml='<div class="channel">本次走：'+esc(s.channel)+(s.msg?' · '+esc(s.msg):'')+'</div>';
+    var sub = esc(storeOf(t))+' · '+esc(TYPE_LABEL[typeOf(t)]||'补货提醒');
+    if(typeOf(t)==='price' && t.threshold) sub += ' · 目标价 '+esc(t.threshold);
+    if(typeOf(t)==='keyword' && t.watch_keyword) sub += ' · 等「'+esc(t.watch_keyword)+'」';
+    if(t.keyword) sub += ' · 关键词「'+esc(t.keyword)+'」';
+    return '<article class="card">'
+      +'<div class="card-head"><div><div class="card-name">'+esc(t.name)+'</div><div class="card-store">'+sub+'</div></div>'+badge+'</div>'
+      +'<div class="meta"><span>价格：'+priceHtml+'</span><span>最近检查：<strong>'+timeHtml+'</strong></span></div>'
+      + chanHtml
+      +'<div class="card-actions"><a class="btn btn-go" href="'+esc(t.url)+'" target="_blank" rel="noopener">去商品页看看 →</a>'
+      +'<button class="btn-del" data-del="'+esc(t.id)+'">删除</button></div>'
+      +'</article>';
+  }
+  function bindDeletes(container){
+    var dels = container.querySelectorAll('[data-del]');
     for(var i=0;i<dels.length;i++){
       dels[i].addEventListener('click', function(){
         var id=this.getAttribute('data-del');
@@ -269,11 +307,23 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
       });
     }
   }
+  function renderTargets(){
+    var mine = targets.filter(function(t){return !t.example;});
+    var examples = targets.filter(function(t){return t.example;});
+    elCount.textContent = '共 '+mine.length+' 个';
+    elList.innerHTML = mine.length ? mine.map(cardHtml).join('') : '<div class="records-empty">还没有自己的关注，在下面添加一个吧（下面是示例，可以先看看效果）</div>';
+    var elEx=document.getElementById('exampleList');
+    var elExTitle=document.getElementById('exampleTitle');
+    if(examples.length){ elExTitle.style.display=''; elEx.innerHTML = examples.map(cardHtml).join(''); }
+    else { elExTitle.style.display='none'; elEx.innerHTML=''; }
+    document.getElementById('customsBox').style.display = targets.some(isTobacco) ? '' : 'none';
+    bindDeletes(elList); bindDeletes(elEx);
+  }
 
   function renderRecords(){
-    if(!records.length){ elRecords.innerHTML='<div class="records-empty">还没有补货记录，有补货时这里会自动记下来</div>'; return; }
+    if(!records.length){ elRecords.innerHTML='<div class="records-empty">还没有提醒记录，有补货/降价/开售时这里会自动记下来</div>'; return; }
     elRecords.innerHTML = records.slice(0,30).map(function(r){
-      return '<div class="record"><time>'+esc(r.time)+'</time><div><strong>'+esc(r.name)+'</strong>'+(r.price?' · '+esc(r.price):'')+'<br><a href="'+esc(r.url)+'" target="_blank" rel="noopener">点这里去商品页 →</a></div></div>';
+      return '<div class="record"><time>'+esc(r.time)+'</time><div><strong>'+esc(r.name)+'</strong>'+(r.kind?' · '+esc(r.kind):'')+(r.price?' · '+esc(r.price):'')+'<br><a href="'+esc(r.url)+'" target="_blank" rel="noopener">点这里去商品页 →</a></div></div>';
     }).join('');
   }
 
@@ -320,7 +370,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     if(!feed || !feed.items) return null;
     for(var i=0;i<feed.items.length;i++){
       var it=feed.items[i];
-      if(it.url===t.url && (it.keyword||'')===(t.keyword||'')) return it;
+      if(it.url===t.url && (it.keyword||'')===(t.keyword||'') && (it.type||'restock')===typeOf(t)) return it;
     }
     return null;
   }
@@ -359,16 +409,32 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     return '';
   }
 
-  function parseTarget(t, html){
+  function priceNumOf(priceStr){
+    if(!priceStr) return null;
+    var m=String(priceStr).match(/([\d,]+\.?\d*)/);
+    if(!m) return null;
+    var n=parseFloat(m[1].replace(/,/g,''));
+    return isNaN(n)?null:n;
+  }
+  function pagePrice(t, html){
+    var kw=(t.keyword||'').trim();
+    if(kw){
+      var idx=html.indexOf(kw);
+      if(idx>=0){
+        var segRaw=html.slice(idx, idx+4000);
+        var p=extractPrice(stripTags(segRaw))||extractPrice(segRaw);
+        if(p) return p;
+      }
+    }
+    return extractPrice(html)||extractPrice(stripTags(html));
+  }
+  function parseRestock(t, html){
     // schema detection
     var sm = html.match(/"availability"\s*:\s*"https?:\/\/schema\.org\/(\w+)"/);
-    var useSchema = (t.mode==='schema') || (t.mode==='auto' && !!sm);
+    var useSchema = (t.mode==='schema') || ((t.mode==='auto'||!t.mode) && !!sm);
     if(useSchema){
       if(!sm) return {status:'err', msg:'没读到库存标记'};
-      var price = extractPrice(html);
-      // yinzuo price often like 800日元 in visible text near title; try stripped search
-      if(!price){ var st=stripTags(html); var pm=st.match(/(\d[\d,]*)\s*日元/); if(pm) price=pm[1]+' 日元'; }
-      return {status: sm[1]==='InStock' ? 'in':'out', price:price};
+      return {status: sm[1]==='InStock' ? 'in':'out', price:pagePrice(t, html)};
     }
     // card mode
     var kw = (t.keyword||'').trim() || (t.name||'').trim();
@@ -381,9 +447,32 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     var segRaw = html.slice(idx, idx+4000);
     var seg = stripTags(segRaw);
     var sold = ['已售罄','售罄','缺货','Out of stock','out of stock','売り切れ','在庫なし'].some(function(w){ return seg.indexOf(w)>-1; });
-    // price: search in segment first, then nearby
-    var price2 = extractPrice(seg) || extractPrice(segRaw);
-    return {status: sold?'out':'in', price:price2};
+    return {status: sold?'out':'in', price:extractPrice(seg)||extractPrice(segRaw)};
+  }
+  function parseTarget(t, html){
+    var ty=typeOf(t);
+    if(ty==='keyword'){
+      var wk=(t.watch_keyword||t.keyword||'').trim();
+      if(!wk) return {status:'err', msg:'没填要等的关键词'};
+      var found = stripTags(html).indexOf(wk)>-1;
+      return {status: found?'found':'waiting', price:pagePrice(t, html), msg: found?('已出现「'+wk+'」'):('还没出现「'+wk+'」')};
+    }
+    if(ty==='price'){
+      var price=pagePrice(t, html);
+      var num=priceNumOf(price);
+      if(num===null) return {status:'err', msg:'没读到价格'};
+      var prevNum = (prevPrice[t.id]!==undefined)? prevPrice[t.id] : null;
+      var hit, msg;
+      if(t.threshold!==undefined && t.threshold!==null && t.threshold!==''){
+        hit = num <= parseFloat(t.threshold);
+        msg = hit?'已降到目标价':'还没降到目标价';
+      } else {
+        hit = (prevNum!==null && num < prevNum);
+        msg = hit?'比上次便宜了':'价格没降';
+      }
+      return {status: hit?'hit':'watching', price:price, price_num:num, msg:msg};
+    }
+    return parseRestock(t, html);
   }
 
   function playSound(){
@@ -400,20 +489,24 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     }catch(e){}
   }
 
-  function notifyRestock(hits){
+  function notifyHits(hits){
     if(!hits.length) return;
-    var names = hits.map(function(h){return h.name;}).join('、');
+    var lines = hits.map(function(h){
+      if(h.type==='price') return h.name+' 降价了'+(h.price?'（'+h.price+'）':'');
+      if(h.type==='keyword') return h.name+' 出现「'+(h.watch_keyword||'关键词')+'」了';
+      return h.name+' 补货了';
+    });
     var ta=document.getElementById('topAlert');
-    document.getElementById('topAlertText').textContent = names + ' 刚刚显示有货了，点下面按钮去商品页确认，能拍就尽快。';
+    document.getElementById('topAlertText').textContent = lines.join('；') + '。点下面按钮去商品页确认，能拍就尽快。';
     ta.classList.add('show');
     playSound();
     if('Notification' in window && Notification.permission==='granted'){
-      try{ new Notification('补货了：'+names, {body:'点开页面去商品页确认下单', tag:'buhuo-restock'}); }catch(e){}
+      try{ new Notification('补货君：'+lines[0], {body:'点开页面去商品页确认', tag:'buhuojun-hit'}); }catch(e){}
     }
     // prepend records
     var now=new Date();
     hits.forEach(function(h){
-      records.unshift({time: fmtTime(now), name:h.name, price:h.price||'', url:h.url});
+      records.unshift({time: fmtTime(now), name:h.name, kind:TYPE_LABEL[h.type]||'', price:h.price||'', url:h.url});
     });
     records = records.slice(0,60);
     saveJSON(LS_RECORDS, records);
@@ -452,7 +545,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     checking=true;
     btnCheck.disabled=true;
     btnCheck.innerHTML='<span class="spin"></span> 正在检查，请稍等…';
-    targets.forEach(function(t){ if(!liveState[t.id] || liveState[t.id].status!=='in') liveState[t.id]={status:'checking'}; else liveState[t.id].checking=true; });
+    targets.forEach(function(t){ var cur=liveState[t.id]; var good=cur&&(cur.status==='in'||cur.status==='hit'||cur.status==='found'); if(!good) liveState[t.id]={status:'checking'}; else cur.checking=true; });
     renderTargets();
 
     var cache={}; // url -> Promise<{html,channel}>
@@ -467,11 +560,11 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
         var hit = feedLookup(feed, t);
         if(hit){
           var fresh = feed.updated_at ? ('云端检查于 '+feed.updated_at) : '云端定时检查';
-          return Promise.resolve({t:t, status:hit.status, price:hit.price||'', channel:fresh, msg:hit.msg||''});
+          return Promise.resolve({t:t, status:hit.status, price:hit.price||'', price_num:(hit.price_num!==undefined?hit.price_num:null), channel:fresh, msg:hit.msg||''});
         }
         return getHtml(t.url).then(function(res){
           var parsed=parseTarget(t, res.html);
-          return {t:t, status:parsed.status, price:parsed.price||'', channel:res.channel, msg:parsed.msg||''};
+          return {t:t, status:parsed.status, price:parsed.price||'', price_num:(parsed.price_num!==undefined?parsed.price_num:priceNumOf(parsed.price)), channel:res.channel, msg:parsed.msg||''};
         }).catch(function(e){
           return {t:t, status:'err', price:'', channel:'通道都失败', msg:'网络或商店拦截'};
         });
@@ -484,19 +577,23 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
         liveState[r.t.id]={status:r.status, price:r.price, time:timeStr, channel:r.channel, msg:r.msg};
         if(r.channel && r.channel!=='通道都失败') anyChannel=r.channel;
         var prev=prevState[r.t.id];
-        if(r.status==='in' && prev==='out'){ hits.push({name:r.t.name, price:r.price, url:r.t.url}); }
-        // also treat first-time in after previously recorded out in earlier session: prevState persisted covers it.
-        // If prev was undefined and now in, don't blast on first load unless we already had a baseline? Spec: 缺货→有货才提醒, so only when prev==='out'
-        if(r.status==='in'||r.status==='out'||r.status==='err') prevState[r.t.id]=r.status;
+        var ty=typeOf(r.t);
+        // edge-triggered reminders: only fire on the transition into the good state
+        if(ty==='restock' && r.status==='in' && prev==='out') hits.push({name:r.t.name, type:ty, price:r.price, url:r.t.url});
+        if(ty==='price' && r.status==='hit' && prev==='watching') hits.push({name:r.t.name, type:ty, price:r.price, url:r.t.url});
+        if(ty==='keyword' && r.status==='found' && prev==='waiting') hits.push({name:r.t.name, type:ty, watch_keyword:r.t.watch_keyword, price:r.price, url:r.t.url});
+        if(r.status && r.status!=='checking') prevState[r.t.id]=r.status;
+        if(ty==='price' && r.price_num!==null && r.price_num!==undefined) prevPrice[r.t.id]=r.price_num;
       });
       saveJSON(LS_STATE, prevState);
+      saveJSON('buhuo-share-prevprice-v1', prevPrice);
       updateChannelUI(anyChannel || '通道都失败');
       elLastPill.textContent='上次检查：'+timeStr;
       checking=false;
       btnCheck.disabled=false;
-      btnCheck.textContent='🔍 立即检查有没有货';
+      btnCheck.textContent='🔍 立即检查';
       renderTargets();
-      if(hits.length) notifyRestock(hits);
+      if(hits.length) notifyHits(hits);
       scheduleNext(intervalMin*60*1000);
     });
   }
@@ -530,13 +627,31 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
   }
   document.getElementById('notifBtn').addEventListener('click', function(){
     if(!('Notification' in window)) return;
-    Notification.requestPermission().then(function(){ syncNotif(); if(Notification.permission==='granted'){ try{ new Notification('补货盯梢已开启',{body:'有补货时会在这里提醒你'}); }catch(e){} } });
+    Notification.requestPermission().then(function(){ syncNotif(); if(Notification.permission==='granted'){ try{ new Notification('补货君提醒已开启',{body:'有补货/降价/开售时会在这里提醒你'}); }catch(e){} } });
   });
   syncNotif();
 
   // records clear
   document.getElementById('clearRecordsBtn').addEventListener('click', function(){
     records=[]; saveJSON(LS_RECORDS, records); renderRecords();
+  });
+
+  // add form: watch-type selector
+  var addType='restock';
+  var TYPE_HELP={
+    restock:'商品现在缺货，补货了就提醒你。',
+    price:'盯着价格，降到你设的目标价（或比上次便宜）就提醒你。',
+    keyword:'等页面上出现某个词（比如「预售」「开售」），出现了就提醒你。'
+  };
+  var typeRow=document.getElementById('typeRow');
+  typeRow.addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    addType=b.getAttribute('data-type');
+    var btns=typeRow.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i]===b);
+    document.getElementById('typeHelp').textContent=TYPE_HELP[addType]||'';
+    document.getElementById('priceFields').style.display = addType==='price' ? '' : 'none';
+    document.getElementById('keywordFields').style.display = addType==='keyword' ? '' : 'none';
   });
 
   // add form
@@ -548,7 +663,21 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-
     var msg=document.getElementById('addMsg');
     if(!name||!url){ msg.textContent='名称和链接都要填哦'; msg.style.color='var(--red)'; return; }
     if(!/^https?:\/\//i.test(url)){ msg.textContent='链接好像不对，要以 http 开头，把完整网址粘贴过来'; msg.style.color='var(--red)'; return; }
-    var t={id:'c'+Date.now().toString(36), name:name, url:url, keyword:kw, mode:'auto', store:''};
+    var t={id:'c'+Date.now().toString(36), name:name, url:url, keyword:kw, mode:'auto', store:'', type:addType};
+    if(addType==='price'){
+      var th=document.getElementById('fThreshold').value.trim();
+      if(th){
+        var thn=parseFloat(th);
+        if(isNaN(thn)||thn<=0){ msg.textContent='目标价填数字就行，例如 500'; msg.style.color='var(--red)'; return; }
+        t.threshold=thn;
+      }
+    }
+    if(addType==='keyword'){
+      var wk=document.getElementById('fWatch').value.trim();
+      if(!wk){ msg.textContent='开售/关键词提醒要填「等页面出现哪个词」'; msg.style.color='var(--red)'; return; }
+      t.watch_keyword=wk;
+    }
+    if(isTobacco(t)) t.category='tobacco';
     targets.push(t); saveJSON(LS_TARGETS, targets);
     msg.textContent='已添加！正在帮你查第一次…'; msg.style.color='var(--green)';
     this.reset();
