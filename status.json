@@ -1,27 +1,27 @@
 {
- "updated_at": "12-07 12:40",
+ "updated_at": "12-08 00:23",
  "items": [
   {
    "name": "千寻 · 蓝霍本",
    "url": "https://www.ribenqianxun.com/categories/c-mujgldjz",
    "keyword": "蓝霍本",
    "type": "restock",
-   "status": "out",
-   "price": "800 日元",
-   "price_num": 800.0,
+   "status": "err",
+   "price": "",
+   "price_num": null,
    "hit": false,
-   "msg": ""
+   "msg": "抓取失败"
   },
   {
    "name": "千寻 · 黄霍本",
    "url": "https://www.ribenqianxun.com/categories/c-mujgldjz",
    "keyword": "黄霍本",
    "type": "restock",
-   "status": "out",
-   "price": "800 日元",
-   "price_num": 800.0,
+   "status": "err",
+   "price": "",
+   "price_num": null,
    "hit": false,
-   "msg": ""
+   "msg": "抓取失败"
   },
   {
    "name": "银座 · 蓝霍本 Original 25g",
