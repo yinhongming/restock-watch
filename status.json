@@ -1,5 +1,5 @@
 {
- "updated_at": "12-09 23:32",
+ "updated_at": "12-10 13:58",
  "items": [
   {
    "name": "千寻 · 蓝霍本",
@@ -28,22 +28,22 @@
    "url": "https://www.yinzuoshop.com/product/old-holborn-original-25g%e8%a3%85/",
    "keyword": "",
    "type": "restock",
-   "status": "in",
-   "price": "800 日元",
-   "price_num": 800.0,
-   "hit": true,
-   "msg": ""
+   "status": "err",
+   "price": "",
+   "price_num": null,
+   "hit": false,
+   "msg": "抓取失败"
   },
   {
    "name": "银座 · 黄霍本 Yellow 25g",
    "url": "https://www.yinzuoshop.com/product/old-holborn-yellow-25g%e8%a3%85/",
    "keyword": "",
    "type": "restock",
-   "status": "in",
-   "price": "800 日元",
-   "price_num": 800.0,
-   "hit": true,
-   "msg": ""
+   "status": "err",
+   "price": "",
+   "price_num": null,
+   "hit": false,
+   "msg": "抓取失败"
   }
  ]
 }
