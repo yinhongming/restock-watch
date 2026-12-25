@@ -1,5 +1,5 @@
 {
- "updated_at": "12-25 10:15",
+ "updated_at": "12-25 17:12",
  "items": [
   {
    "name": "千寻 · 蓝霍本",
@@ -39,10 +39,10 @@
    "url": "https://www.yinzuoshop.com/product/old-holborn-yellow-25g%e8%a3%85/",
    "keyword": "",
    "type": "restock",
-   "status": "in",
+   "status": "out",
    "price": "800 日元",
    "price_num": 800.0,
-   "hit": true,
+   "hit": false,
    "msg": ""
   }
  ]
